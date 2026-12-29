@@ -12,7 +12,7 @@ const OUT = path.resolve("screenshots");
 const failures = [];
 const saved = [];
 const notes = [];
-const fail = (msg) => { failures.push(msg); console.log("  FAIL " + msg); };
+const fail = (msg) => { failures.push(msg); console.log(`  FAIL ${msg}`); };
 
 let server;
 async function startServer() {

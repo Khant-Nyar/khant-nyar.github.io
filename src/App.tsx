@@ -15,7 +15,7 @@ import { profile, nav, ui, socials, about, resume, portfolio, contact, blog, typ
 type PageKey = PageId | "blog";
 type Route = { page: PageKey; slug?: string };
 const pages = nav.map((n) => n.id) as PageId[];
-const pageLabel = (id: PageKey) => (id === "blog" ? ui.blog : nav.find((n) => n.id === id)!.label);
+const pageLabel = (id: PageKey) => (id === "blog" ? ui.blog : (nav.find((n) => n.id === id)?.label ?? id));
 const readRoute = (): Route => {
   const [head, slug] = location.hash.slice(1).replace(/\/+$/, "").split("/");
   if (head === "blog") return slug ? { page: "blog", slug: decodeURIComponent(slug) } : { page: "blog" };
@@ -323,8 +323,8 @@ const PortfolioSection = () => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") step(1);
-      else if (e.key === "ArrowLeft") step(-1);
+      if (e.key === "ArrowRight") setActiveIndex((i) => (i === null ? i : (i + 1) % visible.length));
+      else if (e.key === "ArrowLeft") setActiveIndex((i) => (i === null ? i : (i - 1 + visible.length) % visible.length));
     };
     addEventListener("keydown", onKey);
     return () => {
@@ -366,6 +366,7 @@ const PortfolioSection = () => {
             {filter !== "all" ? <span> in <span className="text-accent">{activeFilter.label}</span></span> : null}
           </p>
         </div>
+        {/* biome-ignore lint/a11y/useSemanticElements: role=group keeps the existing filter semantics/assertions */}
         <div role="group" aria-label="Filter works" className="flex flex-wrap gap-2 md:justify-end md:gap-2.5">
           {portfolio.filters.map((f) => {
             const count = matches(f.id).length;
@@ -543,7 +544,7 @@ const BlogSection = () => (
 
 const BlogSidebar = ({ post }: { post: BlogPost }) => {
   const counts = new Map<string, number>();
-  blogPosts.forEach((p) => p.categories.forEach((c) => counts.set(c, (counts.get(c) ?? 0) + 1)));
+  blogPosts.forEach((p) => { p.categories.forEach((c) => { counts.set(c, (counts.get(c) ?? 0) + 1); }); });
   return (
     <aside aria-label="Blog sidebar" className="min-w-0 space-y-5">
       <Card className="p-5">
@@ -612,6 +613,7 @@ const BlogPostView = ({ post }: { post: BlogPost }) => (
         <time dateTime={post.dateISO}>{post.date}</time>
         <span className="text-accent">{post.categories.join(" · ")}</span>
       </p>
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: blog bodies are trusted static HTML in src/data.ts */}
       <div className="blog-body mt-5" dangerouslySetInnerHTML={{ __html: post.body }} />
     </article>
     <BlogSidebar post={post} />
@@ -874,6 +876,7 @@ export default function App() {
     return () => removeEventListener("hashchange", onHash);
   }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll to top on route change
   useEffect(() => {
     scrollTo(0, 0);
   }, [route.page, route.slug]);

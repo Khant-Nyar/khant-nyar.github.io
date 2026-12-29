@@ -174,8 +174,8 @@ export const contact = {
     cards: [
         { icon: "map-pin", title: "My Address", value: profile.address },
         { icon: "share", title: "Social Profiles", value: "Twitter, Facebook, Instagram, LinkedIn, GitHub" },
-        { icon: "mail", title: "Email Me", value: profile.email, href: "mailto:" + profile.email },
-        { icon: "phone", title: "Call Me", value: profile.phone, href: "tel:" + profile.phone.replace(/\s+/g, "") },
+        { icon: "mail", title: "Email Me", value: profile.email, href: `mailto:${profile.email}` },
+        { icon: "phone", title: "Call Me", value: profile.phone, href: `tel:${profile.phone.replace(/\s+/g, "")}` },
     ],
     form: {
         name: "Your Name",
